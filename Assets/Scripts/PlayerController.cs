@@ -6,7 +6,8 @@ using TMPro;
 
 public class PlayerController : MonoBehaviour
 {
-
+    public AudioClip collectSound;
+    private AudioSource audioSource;
     public TextMeshProUGUI countText;
     public GameObject winTextObject;
 
@@ -18,6 +19,8 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         count = 0;
+
+        audioSource = GetComponent<AudioSource>();
 
         SetCountText();
 
@@ -42,6 +45,7 @@ public class PlayerController : MonoBehaviour
         {
             other.gameObject.SetActive(false);
             count = count + 1;
+            audioSource.PlayOneShot(collectSound);
 
             SetCountText();
         }

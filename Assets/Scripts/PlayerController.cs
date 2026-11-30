@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 
 public class PlayerController : MonoBehaviour
@@ -10,32 +11,49 @@ public class PlayerController : MonoBehaviour
     private AudioSource audioSource;
     public TextMeshProUGUI countText;
     public GameObject winTextObject;
-
+    public GameObject NextLevelButton;
+    public GameObject RetryButton;
+    public GameObject ExitGameButton;
     private int count;
+    private int totalCollectibles;
 
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         count = 0;
+
+        ExitGameButton.SetActive(false);
+        RetryButton.SetActive(false);
+        NextLevelButton.SetActive(false);
+
+        totalCollectibles = GameObject.FindGameObjectsWithTag("PickUp").Length;
+        Debug.Log("Total collectibles: " + totalCollectibles);
 
         audioSource = GetComponent<AudioSource>();
 
-        SetCountText();
-
         winTextObject.SetActive(false);
+        SetCountText();
     }
 
 
 
     void SetCountText()
     {
-        countText.text = "Count: " + count.ToString();
-        if (count >= 7)
+        countText.text = "Count: " + count.ToString() + "/" + totalCollectibles;
+        if (count >= totalCollectibles)
         {
             winTextObject.SetActive(true);
-            Destroy(GameObject.FindGameObjectWithTag("Enemy"));
+            foreach (GameObject Enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+            {
+                Destroy(Enemy);
+             }
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            NextLevelButton.SetActive(true);
         }
     }
 
@@ -44,8 +62,11 @@ public class PlayerController : MonoBehaviour
         if (other.gameObject.CompareTag("PickUp"))
         {
             other.gameObject.SetActive(false);
-            count = count + 1;
+
             audioSource.PlayOneShot(collectSound);
+
+            count = count + 1;
+            
 
             SetCountText();
         }
@@ -55,6 +76,20 @@ public class PlayerController : MonoBehaviour
 
             winTextObject.gameObject.SetActive(true);
             winTextObject.GetComponent<TextMeshProUGUI>().text = "You Lose!";
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            RetryButton.SetActive(true);
+            ExitGameButton.SetActive(true);
         }
+    }
+
+    public void NextLevel()
+    {
+        SceneManager.LoadScene("Level 2");
+    }
+
+    public void MainMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 }

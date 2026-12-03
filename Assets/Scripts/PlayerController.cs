@@ -14,6 +14,9 @@ public class PlayerController : MonoBehaviour
     public GameObject NextLevelButton;
     public GameObject RetryButton;
     public GameObject ExitGameButton;
+    public GameObject resultsPanel;
+    public TextMeshProUGUI finalTimeText;
+    public TextMeshProUGUI highScoreText;
     private int count;
     private int totalCollectibles;
 
@@ -37,6 +40,10 @@ public class PlayerController : MonoBehaviour
 
         winTextObject.SetActive(false);
         SetCountText();
+        if (SceneManager.GetActiveScene().name == "Level 1")
+        {
+            HighScoreManager.Instance.StartRun();
+        }
     }
 
 

@@ -7,16 +7,19 @@ using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
-    public AudioClip collectSound;
-    private AudioSource audioSource;
+    
     public TextMeshProUGUI countText;
     public GameObject winTextObject;
     public GameObject NextLevelButton;
     public GameObject RetryButton;
     public GameObject ExitGameButton;
-    public GameObject resultsPanel;
-    public TextMeshProUGUI finalTimeText;
-    public TextMeshProUGUI highScoreText;
+    public GameObject Results;
+    public TextMeshProUGUI FinalTime;
+    public TextMeshProUGUI HighScore;
+    public AudioSource SFX;
+    public AudioClip WinSound;
+    public AudioClip LossSound;
+    public AudioClip CollectSound;
     private int count;
     private int totalCollectibles;
 
@@ -32,11 +35,15 @@ public class PlayerController : MonoBehaviour
         ExitGameButton.SetActive(false);
         RetryButton.SetActive(false);
         NextLevelButton.SetActive(false);
+        if (Results != null)
+        {
+            Results.SetActive(false);
+        }
+        
 
         totalCollectibles = GameObject.FindGameObjectsWithTag("PickUp").Length;
         Debug.Log("Total collectibles: " + totalCollectibles);
 
-        audioSource = GetComponent<AudioSource>();
 
         winTextObject.SetActive(false);
         SetCountText();
@@ -50,7 +57,7 @@ public class PlayerController : MonoBehaviour
 
     void SetCountText()
     {
-        countText.text = "Count: " + count.ToString() + "/" + totalCollectibles;
+        countText.text = "Tokens: " + count.ToString() + "/" + totalCollectibles;
         if (count >= totalCollectibles)
         {
             winTextObject.SetActive(true);
@@ -60,8 +67,18 @@ public class PlayerController : MonoBehaviour
              }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            NextLevelButton.SetActive(true);
-            ExitGameButton.SetActive(true);
+            if (SceneManager.GetActiveScene().name == "Level 2")
+            {
+                ShowResults();
+                ExitGameButton.SetActive(true);
+                SFX.PlayOneShot(WinSound);
+            }
+            else
+            {
+                NextLevelButton.SetActive(true);
+                ExitGameButton.SetActive(true);
+                SFX.PlayOneShot(WinSound);
+            }
         }
     }
 
@@ -71,7 +88,7 @@ public class PlayerController : MonoBehaviour
         {
             other.gameObject.SetActive(false);
 
-            audioSource.PlayOneShot(collectSound);
+            SFX.PlayOneShot(CollectSound);
 
             count = count + 1;
             
@@ -88,6 +105,7 @@ public class PlayerController : MonoBehaviour
             Cursor.visible = true;
             RetryButton.SetActive(true);
             ExitGameButton.SetActive(true);
+            SFX.PlayOneShot(LossSound);
         }
     }
 
@@ -99,5 +117,19 @@ public class PlayerController : MonoBehaviour
     public void MainMenu()
     {
         SceneManager.LoadScene("MainMenu");
+    }
+    public void ShowResults()
+    {
+        HighScoreManager.Instance.FinishRun();
+
+        FinalTime.text = "Your time: " +
+            HighScoreManager.FormatTime(
+                HighScoreManager.Instance.elapsedTime);
+
+        HighScore.text = "Best Times:\n" +
+            HighScoreManager.Instance.GetHighScores();
+        Results.SetActive(true);
+        FinalTime.gameObject.SetActive(true);
+        HighScore.gameObject.SetActive(true);
     }
 }
